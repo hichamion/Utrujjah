@@ -276,6 +276,14 @@ main{padding-inline-start:84px;padding-bottom:40px}
  #video .cvw canvas{max-height:58vh;width:auto;max-width:100%;margin:0 auto;display:block}
  .view .wh{font-size:13px}
 }
+
+#studio .mInBtn{display:none}
+@media(max-width:820px){
+ #studio .mInBtn{display:flex!important;width:100%;justify-content:center}
+ #inWin{display:none!important}
+ #studio.mInOpen #inWin{display:block!important;position:fixed;left:8px;right:8px;bottom:72px;z-index:50;max-height:62vh;overflow:auto;background:#0e0a18;margin:0}
+ #takesWrap{margin-top:8px}
+}
 </style>
 </head>
 <body>
@@ -407,7 +415,8 @@ main{padding-inline-start:84px;padding-bottom:40px}
 <!-- ================= STUDIO ================= -->
 <section class="view" id="studio">
  <div>
-  <div class="win"><div class="wh"><svg><use href="#i-mic"/></svg>الإدخال<span class="sp"><span class="st" id="srcStatus">غير متصل</span></span></div>
+  <button class="btn mInBtn" id="mInBtn" type="button"><svg><use href="#i-gear"/></svg>إعدادات الإدخال والميكروفون</button>
+  <div class="win" id="inWin"><div class="wh"><svg><use href="#i-mic"/></svg>الإدخال<span class="sp"><span class="st" id="srcStatus">غير متصل</span></span></div>
    <div class="wb">
     <div class="row"><button class="btn o" id="micBtn"><svg><use href="#i-mic"/></svg>تشغيل الميكروفون</button>
      <label class="btn" data-tip="استيراد ملف صوتي كتسجيل لتعديله ومعالجته بالمؤثرات"><svg><use href="#i-folder"/></svg>استيراد ملف<input type="file" id="fileIn" accept="audio/*,video/*" multiple hidden></label></div>
@@ -419,7 +428,7 @@ main{padding-inline-start:84px;padding-bottom:40px}
      <button class="tb" id="recPause" data-tip="إيقاف التسجيل مؤقتًا ثم استئنافه" disabled><svg class="i"><use href="#i-pause"/></svg></button>
      <div><div class="lcd" id="clock">00:00</div><div class="st" id="recStatus" style="margin-top:4px">جاهز للتسجيل</div></div></div>
     <p class="st">يُسجَّل الصوت <b style="color:var(--grn)">خامًا</b> دائمًا. المؤثرات تُطبَّق عند الاستماع والحفظ، فتغيّرها أو تحذفها متى شئت.</p>
-    <div class="lbl">التسجيلات — اختر واحدًا لتعديله</div><div id="takes"><div class="empty">لا توجد تسجيلات بعد</div></div>
+    <details id="takesWrap"><summary class="lbl">التسجيلات — اختر واحدًا لتعديله</summary><div id="takes"><div class="empty">لا توجد تسجيلات بعد</div></div></details>
    </div></div>
  </div>
  <div>
@@ -1727,6 +1736,10 @@ if(matchMedia("(max-width:820px)").matches){
  try{if(typeof V!=="undefined"&&V.pvq==="720"){V.pvq="540";sizeCv()}}catch(e){}
  try{if(typeof syncRail==="function")syncRail()}catch(e){}
 }
+</script>
+
+<script>
+(function(){const b=document.getElementById("mInBtn");if(b)b.addEventListener("click",()=>document.getElementById("studio").classList.toggle("mInOpen"));})();
 </script>
 </body>
 </html>
