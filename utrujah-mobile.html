@@ -284,6 +284,19 @@ main{padding-inline-start:84px;padding-bottom:40px}
  #studio.mInOpen #inWin{display:block!important;position:fixed;left:8px;right:8px;bottom:72px;z-index:50;max-height:62vh;overflow:auto;background:#0e0a18;margin:0}
  #takesWrap{margin-top:8px}
 }
+
+/* mobile studio: folded sections + transport under recorder */
+.mFold{margin-top:10px}
+.mFold>summary{list-style:none;cursor:pointer;padding:10px 12px;border:1px solid #2b2240;border-radius:12px;background:#15102a;color:#e9e3ff;font-size:13px;display:flex;align-items:center;justify-content:space-between}
+.mFold>summary::-webkit-details-marker{display:none}
+.mFold>summary::after{content:"＋";color:#c084fc}
+.mFold[open]>summary::after{content:"－"}
+.mFold>.win{margin-top:8px}
+.mFold>.win>.wh{display:none}
+.mTr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+.mTr .tb{min-width:44px;min-height:44px}
+.mTr .tb.on{background:#a855f7;color:#fff}
+.mTr .nm{flex:1;min-width:120px;color:#c9c3e0;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1740,6 +1753,48 @@ if(matchMedia("(max-width:820px)").matches){
 
 <script>
 (function(){const b=document.getElementById("mInBtn");if(b)b.addEventListener("click",()=>document.getElementById("studio").classList.toggle("mInOpen"));})();
+</script>
+
+<script>
+(function(){
+  if(!matchMedia("(max-width:820px)").matches) return;
+  var studio=document.getElementById("studio");
+  /* 1) microphone: start automatically when permission was already granted */
+  try{ navigator.permissions && navigator.permissions.query({name:"microphone"}).then(function(r){ if(r.state==="granted"){ var b=document.getElementById("micBtn"); if(b) b.click(); } }).catch(function(){}); }catch(e){}
+  /* 2) stop playback before a new recording starts */
+  var rb=document.getElementById("recBtn");
+  if(rb) rb.addEventListener("click",function(){ try{ if(TP && TP.playing) tpPause(); }catch(e){} },true);
+  /* 3) fold secondary sections, closed by default */
+  function fold(text){
+    var wins=[].slice.call(studio.querySelectorAll(":scope > div > .win, :scope > .win, :scope > div > div > .win"));
+    var w=wins.find(function(x){ var h=x.querySelector(".wh"); return h && h.textContent.indexOf(text)!==-1; });
+    if(!w) return;
+    var d=document.createElement("details"); d.className="mFold";
+    var sm=document.createElement("summary"); sm.textContent=text; d.appendChild(sm);
+    w.parentNode.insertBefore(d,w); d.appendChild(w);
+  }
+  ["إعدادات صوت جاهزة","ميكسر","محرر التسجيل"].forEach(fold);
+  /* 5) hide the input button once a microphone is connected */
+  var ss=document.getElementById("srcStatus"), mb=document.getElementById("mInBtn");
+  function hideIn(){ if(ss&&mb){ mb.style.display=(ss.textContent.indexOf("غير")===0||ss.textContent.trim()==="")?"":"none"; } }
+  if(ss) new MutationObserver(hideIn).observe(ss,{childList:true,characterData:true,subtree:true});
+  hideIn();
+  /* 4) transport under the recorder: play, stop, repeat, selected take name */
+  var tw=document.getElementById("takesWrap");
+  if(tw){
+    var t=document.createElement("div"); t.className="mTr";
+    t.innerHTML='<button class="tb" id="mPlay" aria-label="تشغيل" type="button"><svg class="i"><use href="#i-play"/></svg></button>'+
+      '<button class="tb" id="mStop" aria-label="إيقاف" type="button"><svg class="i"><use href="#i-stop"/></svg></button>'+
+      '<button class="tb" id="mLoop" aria-label="إعادة التشغيل" type="button"><svg class="i"><use href="#i-sync"/></svg></button>'+
+      '<span class="nm" id="mName">اختر تسجيلا من القائمة</span>';
+    tw.parentNode.insertBefore(t,tw);
+    function sync(){ var n=document.getElementById("edName"); var m=document.getElementById("mName"); if(n&&m&&n.textContent) m.textContent=n.textContent; var l=document.getElementById("mLoop"); try{ l.classList.toggle("on",!!TP.loop); }catch(e){} var p=document.querySelector("#mPlay use"); try{ p.setAttribute("href",TP.playing?"#i-pause":"#i-play"); }catch(e){} }
+    document.getElementById("mPlay").onclick=function(){ document.getElementById("ePlay").click(); setTimeout(sync,50); };
+    document.getElementById("mStop").onclick=function(){ document.getElementById("eStop").click(); setTimeout(sync,50); };
+    document.getElementById("mLoop").onclick=function(){ document.getElementById("eLoop").click(); setTimeout(sync,50); };
+    setInterval(sync,700);
+  }
+})();
 </script>
 </body>
 </html>
