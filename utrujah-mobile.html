@@ -297,6 +297,10 @@ main{padding-inline-start:84px;padding-bottom:40px}
 .mTr .tb{min-width:44px;min-height:44px}
 .mTr .tb.on{background:#a855f7;color:#fff}
 .mTr .nm{flex:1;min-width:120px;color:#c9c3e0;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.mMq{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;margin:6px 0;border:1px solid #2b2240;border-radius:12px;background:#15102a;font-size:12px;color:#c9c3e0}
+.mMq b{color:#f0d9ff;font-size:14px;font-weight:500}
+.mMq .mqn{flex-basis:100%;font-size:11px;color:#8a80a8}
 </style>
 </head>
 <body>
@@ -441,7 +445,8 @@ main{padding-inline-start:84px;padding-bottom:40px}
      <button class="tb" id="recPause" data-tip="إيقاف التسجيل مؤقتًا ثم استئنافه" disabled><svg class="i"><use href="#i-pause"/></svg></button>
      <div><div class="lcd" id="clock">00:00</div><div class="st" id="recStatus" style="margin-top:4px">جاهز للتسجيل</div></div></div>
     <p class="st">يُسجَّل الصوت <b style="color:var(--grn)">خامًا</b> دائمًا. المؤثرات تُطبَّق عند الاستماع والحفظ، فتغيّرها أو تحذفها متى شئت.</p>
-    <details id="takesWrap"><summary class="lbl">التسجيلات — اختر واحدًا لتعديله</summary><div id="takes"><div class="empty">لا توجد تسجيلات بعد</div></div></details>
+    <div class="mMq" id="mMq"><span class="mqk">المقام المقترح</span><b id="mqName">—</b><span class="mqn">اقتراح فقط، يتحدّث أثناء التسجيل</span></div>
+<details id="takesWrap"><summary class="lbl">التسجيلات — اختر واحدًا لتعديله</summary><div id="takes"><div class="empty">لا توجد تسجيلات بعد</div></div></details>
    </div></div>
  </div>
  <div>
@@ -1794,6 +1799,43 @@ if(matchMedia("(max-width:820px)").matches){
     document.getElementById("mLoop").onclick=function(){ document.getElementById("eLoop").click(); setTimeout(sync,50); };
     setInterval(sync,700);
   }
+})();
+</script>
+
+<script>
+(function(){
+  if(!matchMedia("(max-width:820px)").matches) return;
+  var NAMES={rast:"رست",bayati:"بياتي",saba:"صبا",hijaz:"حجاز",kurd:"كرد"};
+  var SC={rast:[0,2,3.5,5,7,9,10.5],bayati:[0,1.5,3,5,7,8,10],saba:[0,1.5,3,4,7,8,10],hijaz:[0,1,4,5,7,8,10],kurd:[0,1,3,5,7,8,10]};
+  var H=new Array(24).fill(0), total=0;
+  function addSample(){
+    var p=(typeof pitch!=="undefined")?pitch:null, t=(typeof pitchT!=="undefined")?pitchT:0;
+    if(!p||typeof p.m!=="number"||!isFinite(p.m)) return;
+    if(performance.now()-t>400) return;
+    var b=((Math.round(p.m*2)%24)+24)%24;
+    for(var i=0;i<24;i++) H[i]*=0.999;
+    H[b]+=1; total=H.reduce(function(a,c){return a+c},0);
+  }
+  function best(){
+    if(total<20) return null;
+    var bestS=null, bestV=-1;
+    Object.keys(SC).forEach(function(k){
+      for(var t=0;t<24;t++){
+        var v=0;
+        SC[k].forEach(function(d){ v+=H[(t+Math.round(d*2))%24]; });
+        var score=v/total;
+        if(score>bestV){ bestV=score; bestS=k; }
+      }
+    });
+    return bestV>0.55 ? NAMES[bestS] : null;
+  }
+  setInterval(addSample,120);
+  setInterval(function(){
+    var el=document.getElementById("mqName"); if(!el) return;
+    var r=best(); el.textContent=r||"—";
+  },1000);
+  var rb=document.getElementById("recBtn");
+  if(rb) rb.addEventListener("click",function(){ H=new Array(24).fill(0); total=0; });
 })();
 </script>
 </body>
